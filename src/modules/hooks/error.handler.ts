@@ -1,7 +1,7 @@
-import { FastifyReply, FastifyRequest, RouteGenericInterface } from "fastify";
-import { logger } from "../../utils/logger";
 import { Prisma } from "@prisma/client";
+import { FastifyReply, FastifyRequest, RouteGenericInterface } from "fastify";
 import { ZodError } from "zod";
+import { logger } from "../../utils/logger";
 
 type Handler<T extends RouteGenericInterface = RouteGenericInterface> = (req: FastifyRequest<T>, rep: FastifyReply) => Promise<void>;
 
@@ -12,7 +12,7 @@ type Handler<T extends RouteGenericInterface = RouteGenericInterface> = (req: Fa
 
 export class ErrorApp extends Error {
     code: string
-    constructor (code: string, message: string) {
+    constructor(code: string, message: string) {
         super();
         this.code = code
         this.message = message
@@ -24,11 +24,21 @@ export function withErrorHandler<T extends RouteGenericInterface>(handler: Handl
         try {
             await handler(req, rep);
         } catch (e) {
+            // Log
             logger.error(e.message);
+            logger.error(e.name);
+            // Response
             if (e instanceof Prisma.PrismaClientKnownRequestError) {
+                logger.error(e.code)
+                logger.error(e.meta)
                 rep.code(500).send({
                     code: e.code,
                     message: 'Prisma error',
+                });
+            } else if (e instanceof Prisma.PrismaClientUnknownRequestError) {
+                rep.code(500).send({
+                    code: 'unexpected',
+                    message: 'Prisma unknown error',
                 });
             } else if (e instanceof Prisma.PrismaClientValidationError) {
                 rep.code(400).send({
@@ -53,7 +63,6 @@ export function withErrorHandler<T extends RouteGenericInterface>(handler: Handl
                     code: 'unexpected',
                     message: e.message,
                 });
-                logger.error(e.name);
             }
         }
     };

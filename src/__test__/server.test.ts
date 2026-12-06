@@ -1,4 +1,4 @@
-import { test } from 'tap';
+import { expect, it } from 'vitest'
 
 
 import buildServer from '../server';
@@ -6,7 +6,7 @@ import { mockServices } from './mocked.services';
 import sinon from 'sinon';
 
 
-test('get `/healthcheck` route', async (t) => {
+it('get `/healthcheck` route', async () => {
     mockServices()
 
     const fastify = buildServer()
@@ -16,7 +16,7 @@ test('get `/healthcheck` route', async (t) => {
         url: '/healthcheck'
     })
 
-    t.equal(response.statusCode, 200)
-    t.same(response.json(), { status: "OK" })
+    expect(response.statusCode).toBe(200)
+    expect(response.json()).toEqual({ status: "OK" })
     sinon.restore()
 }) 

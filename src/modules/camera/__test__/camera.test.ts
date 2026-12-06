@@ -1,5 +1,5 @@
 import Fastify, { FastifyInstance } from 'fastify';
-import { test } from 'tap';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mockServices } from '../../../__test__/mocked.services';
 import sinon from 'sinon';
 import { cleanObjectByZodSchema, httpResponseTest } from '../../../__test__/test.utils';
@@ -29,12 +29,12 @@ const testCameraSchema = {
     tagIds: [faker.database.mongodbObjectId()],
 }
 
-test('Camera tests', t => {
+describe('Camera tests', () => {
 
     let fastify: FastifyInstance
 
     // Hook to run before each test: create fresh mocks
-    t.beforeEach(() => {
+    beforeEach(() => {
         const mocks = mockServices();
         mocks.camerasService?.getAllCameras.resolves([testCameraSchema])
         mocks.camerasService?.getCamera.resolves(testCameraSchema);
@@ -52,40 +52,37 @@ test('Camera tests', t => {
     });
 
     // Hook to run after each test: restore stubbed functions
-    t.afterEach(() => {
+    afterEach(() => {
         sinon.restore()
     });
 
-    t.test(' GET cameras - get cameras from mock', async (t) => {
+    it(' GET cameras - get cameras from mock', async () => {
         const response = await fastify.inject({
             method: 'GET',
             url: '/apiv1/cameras',
         })
 
-        httpResponseTest(t, response)
+        httpResponseTest(response)
 
         const jsonResponse = response.json()
         const cleanedTestCameraSchema = cleanObjectByZodSchema(responseCameraSchema, testCameraSchema);
-        t.match(jsonResponse, [cleanedTestCameraSchema])
-
-        t.end()
+        expect(jsonResponse).toMatchObject([cleanedTestCameraSchema])
     })
 
-    t.test('GET camera by id', async (t) => {
+    it('GET camera by id', async () => {
         // Send GET request to retrieve camera by ID
         const response = await fastify.inject({
             method: 'GET',
             url: `/apiv1/cameras/${testCameraSchema.id}`,
         });
 
-        httpResponseTest(t, response);
+        httpResponseTest(response);
         const jsonResponse = response.json();
         const cleanedTestCamera = cleanObjectByZodSchema(responseCameraSchema, testCameraSchema);
-        t.match(jsonResponse, cleanedTestCamera);
-        t.end();
+        expect(jsonResponse).toMatchObject(cleanedTestCamera);
     });
 
-    t.test('GET cameras by host id', async (t) => {
+    it('GET cameras by host id', async () => {
         // Send GET request with query parameters for pagination
         const response = await fastify.inject({
             method: 'GET',
@@ -93,29 +90,27 @@ test('Camera tests', t => {
         });
 
 
-        httpResponseTest(t, response);
+        httpResponseTest(response);
         const jsonResponse = response.json();
-        t.ok(Array.isArray(jsonResponse));
+        expect(Array.isArray(jsonResponse)).toBeTruthy();
         const cleanedTestCamera = cleanObjectByZodSchema(responseCameraSchema, testCameraSchema);
-        t.match(jsonResponse, [cleanedTestCamera]);
-        t.end();
+        expect(jsonResponse).toMatchObject([cleanedTestCamera]);
     });
 
-    t.test('GET camera state', async (t) => {
+    it('GET camera state', async () => {
         // Send GET request to retrieve camera state (unauthenticated)
         const response = await fastify.inject({
             method: 'GET',
             url: `/apiv1/cameras/${testCameraSchema.id}/state`,
         });
 
-        httpResponseTest(t, response);
+        httpResponseTest(response);
         const jsonResponse = response.json();
         const cleanedCameraState = cleanObjectByZodSchema(responseCameraStateSchema, testCameraSchema)
-        t.match(jsonResponse, cleanedCameraState);
-        t.end();
+        expect(jsonResponse).toMatchObject(cleanedCameraState);
     });
 
-    t.test('POST create camera', async (t) => {
+    it('POST create camera', async () => {
         // Prepare payload according to createCameraSchema
         const payload = {
             url: testCameraSchema.url,
@@ -130,14 +125,13 @@ test('Camera tests', t => {
         });
 
 
-        httpResponseTest(t, response, 201)
+        httpResponseTest(response, 201)
         const jsonResponse = response.json();
         const cleanedTestCamera = cleanObjectByZodSchema(responseCameraSchema, testCameraSchema);
-        t.match(jsonResponse, cleanedTestCamera);
-        t.end();
+        expect(jsonResponse).toMatchObject(cleanedTestCamera);
     });
 
-    t.test('POST create camera. Should return 400', async (t) => {
+    it('POST create camera. Should return 400', async () => {
         // Prepare payload according to createCameraSchema
         const payload = {
             name: testCameraSchema.name,
@@ -150,11 +144,10 @@ test('Camera tests', t => {
             payload,
         });
 
-        httpResponseTest(t, response, 400)
-        t.end();
+        httpResponseTest(response, 400)
     });
 
-    t.test('PUT update camera with url', async (t) => {
+    it('PUT update camera with url', async () => {
         const payload = {
             id: testCameraSchema.id,
             name: testCameraSchema.name,
@@ -166,14 +159,13 @@ test('Camera tests', t => {
             payload,
         });
 
-        httpResponseTest(t, response, 201)
+        httpResponseTest(response, 201)
         const jsonResponse = response.json();
         const cleanedTestCamera = cleanObjectByZodSchema(responseCameraSchema, testCameraSchema);
-        t.match(jsonResponse, cleanedTestCamera);
-        t.end();
+        expect(jsonResponse).toMatchObject(cleanedTestCamera);
     });
 
-    t.test('PUT update camera without url, should return 400', async (t) => {
+    it('PUT update camera without url, should return 400', async () => {
         const payload = {
             id: testCameraSchema.id,
             name: testCameraSchema.name,
@@ -184,24 +176,22 @@ test('Camera tests', t => {
             payload,
         });
 
-        httpResponseTest(t, response, 400)
-        t.end();
+        httpResponseTest(response, 400)
     });
 
-    t.test('PUT add tag to camera', async (t) => {
+    it('PUT add tag to camera', async () => {
         const response = await fastify.inject({
             method: 'PUT',
             url: `/apiv1/cameras/${testCameraSchema.id}/tag/${testCameraSchema.tagIds[0]}`,
         });
 
-        httpResponseTest(t, response, 201)
+        httpResponseTest(response, 201)
         const jsonResponse = response.json();
         const cleanedTestCamera = cleanObjectByZodSchema(responseCameraSchema, testCameraSchema);
-        t.match(jsonResponse, cleanedTestCamera);
-        t.end();
+        expect(jsonResponse).toMatchObject(cleanedTestCamera);
     });
 
-    t.test('DELETE camera', async (t) => {
+    it('DELETE camera', async () => {
         // Send DELETE request to remove a camera
         const response = await fastify.inject({
             method: 'DELETE',
@@ -209,14 +199,13 @@ test('Camera tests', t => {
             // Admin authentication headers can be added here
         });
 
-        httpResponseTest(t, response);
+        httpResponseTest(response);
         const jsonResponse = response.json();
         const cleanedTestCamera = cleanObjectByZodSchema(responseCameraSchema, testCameraSchema);
-        t.match(jsonResponse, cleanedTestCamera);
-        t.end();
+        expect(jsonResponse).toMatchObject(cleanedTestCamera);
     });
 
-    t.test('DELETE tag from camera', async (t) => {
+    it('DELETE tag from camera', async () => {
         // Send DELETE request to remove a tag from a camera
         const response = await fastify.inject({
             method: 'DELETE',
@@ -224,14 +213,10 @@ test('Camera tests', t => {
             // Admin authentication headers can be added here
         });
 
-        httpResponseTest(t, response);
+        httpResponseTest(response);
         const jsonResponse = response.json();
         const cleanedTestCamera = cleanObjectByZodSchema(responseCameraSchema, testCameraSchema);
-        t.match(jsonResponse, cleanedTestCamera);
-        t.end();
+        expect(jsonResponse).toMatchObject(cleanedTestCamera);
     });
-
-
-    t.end()
 })
 

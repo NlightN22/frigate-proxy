@@ -3,7 +3,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['node_modules', 'dist', 'coverage', '.tap', 'prisma/migration_mongo.js'] },
+  { ignores: ['node_modules', 'dist', 'coverage', 'prisma/migration_mongo.js'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

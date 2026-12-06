@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { FastifyInstance } from "fastify";
-import { test } from "tap";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { mockServices } from "../../../__test__/mocked.services";
 import { cleanObjectByZodSchema, httpResponseTest, matchWOTimeFields, mockjJWTverify, sameObjectsFieldsTest } from "../../../__test__/test.utils";
 import buildServer from "../../../server";
@@ -67,18 +67,18 @@ const adminRole = {
     description: faker.book.genre(),
 }
 
-test('Camera integrated tests', t => {
+describe('Camera integrated tests', () => {
     let fastify: FastifyInstance
     let mocks: MockedServices
     let jwtmock: Sinon.SinonStub<any[], any>
 
-    t.before(() => {
+    beforeAll(() => {
         mocks = mockServices(['camerasService'])
         fastify = buildServer()
         mocks.configService?.getAdminRole.resolves(adminRole)
     })
 
-    t.beforeEach(async (t) => {
+    beforeEach(async () => {
         await prisma.camera.create({
             data: dbCamera
         })
@@ -87,12 +87,12 @@ test('Camera integrated tests', t => {
         mocks.configOIDPService?.getDecryptedOIDPConfig.resolves(mockedOIDPConfig);
     })
 
-    t.afterEach(async (t) => {
+    afterEach(async () => {
         await prisma.camera.deleteMany({})
         jwtmock.restore()
     })
 
-    t.test('POST create camera', async (t) => {
+    it('POST create camera', async () => {
         const postCameraResponse = await fastify.inject({
             method: 'POST',
             url: '/apiv1/cameras',
@@ -103,27 +103,27 @@ test('Camera integrated tests', t => {
             headers: { authorization: 'Bearer valid_token' },
         })
         const postCameraResponseJson = postCameraResponse.json()
-        httpResponseTest(t, postCameraResponse, 201)
-        t.equal(postCameraResponseJson.name, testCameraSchema.name)
-        t.equal(postCameraResponseJson.url, testCameraSchema.url)
+        httpResponseTest(postCameraResponse, 201)
+        expect(postCameraResponseJson.name).toBe(testCameraSchema.name)
+        expect(postCameraResponseJson.url).toBe(testCameraSchema.url)
         const cleanedCameraResponse = cleanObjectByZodSchema(responseCameraSchema, testCameraSchema)
-        sameObjectsFieldsTest(t, postCameraResponseJson, cleanedCameraResponse)
+        sameObjectsFieldsTest(postCameraResponseJson, cleanedCameraResponse)
     })
 
-    t.test('GET cameras, admin user', async (t) => {
+    it('GET cameras, admin user', async () => {
         const response = await fastify.inject({
             method: 'GET',
             url: '/apiv1/cameras',
             headers: { authorization: 'Bearer valid_token' },
         })
 
-        httpResponseTest(t, response)
+        httpResponseTest(response)
         const firstElement = response.json()[0]
         const cleanedCamera = cleanObjectByZodSchema(responseCameraSchema, dbCamera)
-        matchWOTimeFields(t, firstElement, cleanedCamera)
+        matchWOTimeFields(firstElement, cleanedCamera)
     })
 
-    t.test('GET cameras, not admin user, should return empty list', async (t) => {
+    it('GET cameras, not admin user, should return empty list', async () => {
         jwtmock.restore()
         jwtmock = mockjJWTverify(userJWTResponse)
         const response = await fastify.inject({
@@ -131,47 +131,47 @@ test('Camera integrated tests', t => {
             url: '/apiv1/cameras',
             headers: { authorization: 'Bearer valid_token' },
         })
-        httpResponseTest(t, response)
-        t.ok(response.json().length === 0)
+        httpResponseTest(response)
+        expect(response.json().length === 0).toBeTruthy()
     })
 
-    t.test('GET camera by id', async (t) => {
+    it('GET camera by id', async () => {
         const response = await fastify.inject({
             method: 'GET',
             url: `/apiv1/cameras/${dbCamera.id}`,
             headers: { authorization: 'Bearer valid_token' },
         })
 
-        httpResponseTest(t, response)
+        httpResponseTest(response)
         const cleanedCamera = cleanObjectByZodSchema(responseCameraSchema, dbCamera)
-        matchWOTimeFields(t, response.json(), cleanedCamera)
+        matchWOTimeFields(response.json(), cleanedCamera)
     })
 
-    t.test('GET cameras by host id', async (t) => {
+    it('GET cameras by host id', async () => {
         const response = await fastify.inject({
             method: 'GET',
             url: `/apiv1/cameras/host/${dbCamera.frigateHostId}`,
             headers: { authorization: 'Bearer valid_token' },
         })
 
-        httpResponseTest(t, response)
+        httpResponseTest(response)
         const firstElement = response.json()[0]
         const cleanedCamera = cleanObjectByZodSchema(responseCameraSchema, dbCamera)
-        matchWOTimeFields(t, firstElement, cleanedCamera)
+        matchWOTimeFields(firstElement, cleanedCamera)
     })
 
-    t.test('GET camera state', async (t) => {
+    it('GET camera state', async () => {
         const response = await fastify.inject({
             method: 'GET',
             url: `/apiv1/cameras/${dbCamera.id}/state`,
         })
 
-        httpResponseTest(t, response)
+        httpResponseTest(response)
         const cleanedCamera = cleanObjectByZodSchema(responseCameraStateSchema, dbCamera)
-        matchWOTimeFields(t, response.json(), cleanedCamera)
+        matchWOTimeFields(response.json(), cleanedCamera)
     })
 
-    t.test('POST create camera. Should return 400', async (t) => {
+    it('POST create camera. Should return 400', async () => {
         const payload = {
             name: testCameraSchema.name,
             frigateHostId: testCameraSchema.frigateHostId,
@@ -185,10 +185,10 @@ test('Camera integrated tests', t => {
             headers: { authorization: 'Bearer valid_token' },
         });
 
-        httpResponseTest(t, response, 400)
+        httpResponseTest(response, 400)
     })
 
-    t.test('PUT update camera with url', async (t) => {
+    it('PUT update camera with url', async () => {
         const payload = {
             id: dbCamera.id,
             name: dbCamera.name,
@@ -205,14 +205,14 @@ test('Camera integrated tests', t => {
             console.log('response', response.body)
         }
 
-        httpResponseTest(t, response, 201)
+        httpResponseTest(response, 201)
         const responseJson = response.json()
-        t.match(responseJson.id, dbCamera.id)
-        t.match(responseJson.name, dbCamera.name)
-        t.match(responseJson.url, dbCamera.url)
+        expect(responseJson.id).toBe(dbCamera.id)
+        expect(responseJson.name).toBe(dbCamera.name)
+        expect(responseJson.url).toBe(dbCamera.url)
     })
 
-    t.test('PUT update camera with host, should return 400', async (t) => {
+    it('PUT update camera with host, should return 400', async () => {
         const payload = {
             id: testCameraSchema.id,
             name: testCameraSchema.name,
@@ -229,35 +229,35 @@ test('Camera integrated tests', t => {
             console.log('response', response.body)
         }
 
-        httpResponseTest(t, response, 400)
+        httpResponseTest(response, 400)
     });
 
-    t.test('PUT add tag to camera', async (t) => {
+    it('PUT add tag to camera', async () => {
         const response = await fastify.inject({
             method: 'PUT',
             url: `/apiv1/cameras/${dbCamera.id}/tag/${dbCamera.tagIds[0]}`,
             headers: { authorization: 'Bearer valid_token' },
         });
 
-        httpResponseTest(t, response, 201)
+        httpResponseTest(response, 201)
         const cleanedCamera = cleanObjectByZodSchema(responseCameraStateSchema, dbCamera)
-        matchWOTimeFields(t, response.json(), cleanedCamera)
+        matchWOTimeFields(response.json(), cleanedCamera)
     })
 
 
-    t.test('DELETE camera', async (t) => {
+    it('DELETE camera', async () => {
         const response = await fastify.inject({
             method: 'DELETE',
             url: `/apiv1/cameras/${dbCamera.id}`,
             headers: { authorization: 'Bearer valid_token' },
         })
 
-        httpResponseTest(t, response)
+        httpResponseTest(response)
         const cleanedCamera = cleanObjectByZodSchema(responseCameraSchema, dbCamera)
-        matchWOTimeFields(t, response.json(), cleanedCamera)
+        matchWOTimeFields(response.json(), cleanedCamera)
     })
 
-    t.test('DELETE camera, by user, should return 403', async (t) => {
+    it('DELETE camera, by user, should return 403', async () => {
         jwtmock.restore()
         jwtmock = mockjJWTverify(userJWTResponse)
         const response = await fastify.inject({
@@ -266,21 +266,19 @@ test('Camera integrated tests', t => {
             headers: { authorization: 'Bearer valid_token' },
         })
 
-        httpResponseTest(t, response, 403)
-        t.match(response.json(), {"error":"Forbidden"})
+        httpResponseTest(response, 403)
+        expect(response.json()).toMatchObject({"error":"Forbidden"})
     })
 
-    t.test('DELETE tag from camera', async (t) => {
+    it('DELETE tag from camera', async () => {
         const response = await fastify.inject({
             method: 'DELETE',
             url: `/apiv1/cameras/${dbCamera.id}/tag/${dbCamera.tagIds[0]}`,
             headers: { authorization: 'Bearer valid_token' },
         });
 
-        httpResponseTest(t, response)
+        httpResponseTest(response)
         const cleanedCamera = cleanObjectByZodSchema(responseCameraStateSchema, dbCamera)
-        matchWOTimeFields(t, response.json(), cleanedCamera)
+        matchWOTimeFields(response.json(), cleanedCamera)
     })
-
-    t.end()
 })

@@ -1,6 +1,6 @@
 import Fastify, { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import sinon from 'sinon';
-import { test } from 'tap';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mockServices } from '../../../__test__/mocked.services';
 import { validateJwt } from '../jwks-rsa.prehandler';
 import { mockjJWTverify } from '../../../__test__/test.utils';
@@ -36,23 +36,23 @@ const createTestServer = (): FastifyInstance => {
     return fastify;
 };
 
-test('validateJwt tests', t => {
+describe('validateJwt tests', () => {
 
     const fastify = createTestServer()
 
     // Hook to run before each test: create fresh mocks
-    t.beforeEach(() => {
+    beforeEach(() => {
         const mocks = mockServices();
         mocks.configOIDPService?.getDecryptedOIDPConfig.resolves(mockedOIDPConfig);
     });
 
     // Hook to run after each test: restore stubbed functions
-    t.afterEach(() => {
+    afterEach(() => {
         sinon.restore()
     });
 
 
-    t.test('should pass with a valid token', async (t) => {
+    it('should pass with a valid token', async () => {
 
         mockjJWTverify(testJWTResponse)
 
@@ -62,16 +62,14 @@ test('validateJwt tests', t => {
             headers: { authorization: 'Bearer valid_token' }
         });
 
-        t.equal(response.statusCode, 200, 'Should pass validation');
-        t.ok(lastRequest?.user, 'User should be set in request');
-        t.equal(lastRequest?.user?.id, testJWTResponse.sub);
-        t.equal(lastRequest?.user?.name, testJWTResponse.name);
-        t.same(lastRequest?.user?.roles, testJWTResponse.realm_access.roles);
-
-        t.end()
+        expect(response.statusCode, 'Should pass validation').toBe(200);
+        expect(lastRequest?.user, 'User should be set in request').toBeTruthy();
+        expect(lastRequest?.user?.id).toBe(testJWTResponse.sub);
+        expect(lastRequest?.user?.name).toBe(testJWTResponse.name);
+        expect(lastRequest?.user?.roles).toEqual(testJWTResponse.realm_access.roles);
     });
 
-    t.test('should return 401 when token is missing', async (t) => {
+    it('should return 401 when token is missing', async () => {
         const fastify = createTestServer();
 
         const response = await fastify.inject({
@@ -80,11 +78,10 @@ test('validateJwt tests', t => {
             headers: {} // No Authorization header
         });
 
-        t.equal(response.statusCode, 401, 'Should return 401 when no token is provided');
-        t.end()
+        expect(response.statusCode, 'Should return 401 when no token is provided').toBe(401);
     });
 
-    t.test('should return 401 when token is invalid', async (t) => {
+    it('should return 401 when token is invalid', async () => {
         const fastify = createTestServer();
 
         mockjJWTverify(testJWTResponse, true)
@@ -95,10 +92,8 @@ test('validateJwt tests', t => {
             headers: { authorization: 'Bearer invalid_token' }
         });
 
-        t.equal(response.statusCode, 401, 'Should return 401 when token is invalid');
+        expect(response.statusCode, 'Should return 401 when token is invalid').toBe(401);
     });
-
-    t.end()
 })
 
 

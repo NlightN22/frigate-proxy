@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import sinon from 'sinon';
-import { Test, test } from 'tap';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { mockServices } from '../../../__test__/mocked.services';
 import { testFriagteHostFormatted, testFrigateHostSchema } from '../../../__test__/test.schemas';
 import { cleanAfterTest, httpResponseTest } from '../../../__test__/test.utils';
@@ -10,7 +10,7 @@ import prisma from '../../../utils/prisma';
 import FrigateHostUpdater from '../frigatehost.updater';
 import FrigateCamerasUpdater from '../frigate.cameras.updater';
 
-async function createHost(fastify: FastifyInstance, t: Test) {
+async function createHost(fastify: FastifyInstance) {
     const createResponse = await fastify.inject({
         method: 'PUT',
         url: '/apiv1/frigate-hosts',
@@ -23,65 +23,68 @@ async function createHost(fastify: FastifyInstance, t: Test) {
             }
         ]
     })
-    httpResponseTest(t, createResponse, 201)
+    httpResponseTest(createResponse, 201)
     return createResponse.json()
 }
 
-test('Frigate-hosts integrated tests', t => {
+describe('Frigate-hosts integrated tests', () => {
     let hostData
     let fastify: FastifyInstance
 
-    t.before(() => {
+    beforeAll(() => {
         mockServices(['frigateHostsService'])
         sinon.stub(FrigateHostUpdater, 'initialize')
         sinon.stub(FrigateCamerasUpdater, 'initialize')
         fastify = buildServer()
-        cleanAfterTest(fastify, t)
     })
 
-    t.beforeEach(async (t) => {
+    afterAll(async () => {
+        await cleanAfterTest(fastify)
+    })
+
+    beforeEach(async () => {
         await prisma.frigateHost.deleteMany({})
-        hostData = await createHost(fastify, t)
+        hostData = await createHost(fastify)
     })
 
-    t.test('PUT host - create host with test database', async (t) => {
-        t.equal(hostData[0].name, testFriagteHostFormatted.name)
-        t.equal(hostData[0].host, testFriagteHostFormatted.host)
-        t.equal(hostData[0].enabled, testFriagteHostFormatted.enabled)
+    it('PUT host - create host with test database', async () => {
+        expect(hostData[0].name).toBe(testFriagteHostFormatted.name)
+        expect(hostData[0].host).toBe(testFriagteHostFormatted.host)
+        expect(hostData[0].enabled).toBe(testFriagteHostFormatted.enabled)
     })
 
-    t.test('GET host - create host and get hosts', async (t) => {
+    it('GET host - create host and get hosts', async () => {
         const getResponse = await fastify.inject({
             method: 'GET',
             url: `/apiv1/frigate-hosts`,
         })
 
-        httpResponseTest(t, getResponse, 200)
+        httpResponseTest(getResponse, 200)
 
         const json = getResponse.json()
         logger.debug(`JSON: ${JSON.stringify(json)}`)
 
-        t.match(json, hostData)
+        expect(json).toMatchObject(hostData)
     })
 
-    t.test('GET host - create host and get host by id', async (t) => {
+    it('GET host - create host and get host by id', async () => {
         const getResponse = await fastify.inject({
             method: 'GET',
             url: `/apiv1/frigate-hosts/${hostData[0].id}`,
         })
 
-        httpResponseTest(t, getResponse, 200)
+        httpResponseTest(getResponse, 200)
 
         const json = getResponse.json()
         logger.debug(`JSON: ${JSON.stringify(json)}`)
 
-        t.match(json, hostData[0])
+        expect(json).toMatchObject(hostData[0])
     })
 
-    t.test(' PUT host by id - create host by PUT and edit by ID with test database', async (t) => {
-        t.equal(hostData[0].name, testFriagteHostFormatted.name)
-        t.equal(hostData[0].host, testFriagteHostFormatted.host)
-        t.equal(hostData[0].enabled, testFriagteHostFormatted.enabled)
+    it(' PUT host by id - create host by PUT and edit by ID with test database', async () => {
+        expect(hostData[0].name).toBe(testFriagteHostFormatted.name)
+        expect(hostData[0].host).toBe(testFriagteHostFormatted.host)
+        expect(hostData[0].enabled).toBe(testFriagteHostFormatted.enabled)
 
         const editedHost = {
             ...hostData[0],
@@ -100,19 +103,19 @@ test('Frigate-hosts integrated tests', t => {
             }
         })
 
-        httpResponseTest(t, editResponse, 201)
+        httpResponseTest(editResponse, 201)
 
         const json = editResponse.json()
 
-        t.equal(json.name, editedHost.name)
-        t.equal(json.host, editedHost.host)
-        t.equal(json.enabled, editedHost.enabled)
+        expect(json.name).toBe(editedHost.name)
+        expect(json.host).toBe(editedHost.host)
+        expect(json.enabled).toBe(editedHost.enabled)
     })
 
-    t.test(' DEL hosts - create host by PUT and DEL from DB with test database', async (t) => {
-        t.equal(hostData[0].name, testFriagteHostFormatted.name)
-        t.equal(hostData[0].host, testFriagteHostFormatted.host)
-        t.equal(hostData[0].enabled, testFriagteHostFormatted.enabled)
+    it(' DEL hosts - create host by PUT and DEL from DB with test database', async () => {
+        expect(hostData[0].name).toBe(testFriagteHostFormatted.name)
+        expect(hostData[0].host).toBe(testFriagteHostFormatted.host)
+        expect(hostData[0].enabled).toBe(testFriagteHostFormatted.enabled)
 
 
         const delResponse = await fastify.inject({
@@ -129,19 +132,19 @@ test('Frigate-hosts integrated tests', t => {
                 ]
         })
 
-        httpResponseTest(t, delResponse, 201)
+        httpResponseTest(delResponse, 201)
 
         const json = delResponse.json()
 
-        t.equal(json[0].name, hostData[0].name)
-        t.equal(json[0].host, hostData[0].host)
-        t.equal(json[0].enabled, hostData[0].enabled)
+        expect(json[0].name).toBe(hostData[0].name)
+        expect(json[0].host).toBe(hostData[0].host)
+        expect(json[0].enabled).toBe(hostData[0].enabled)
     })
 
-    t.test(' DEL host by id - create host by PUT and DEL from DB with test database', async (t) => {
-        t.equal(hostData[0].name, testFriagteHostFormatted.name)
-        t.equal(hostData[0].host, testFriagteHostFormatted.host)
-        t.equal(hostData[0].enabled, testFriagteHostFormatted.enabled)
+    it(' DEL host by id - create host by PUT and DEL from DB with test database', async () => {
+        expect(hostData[0].name).toBe(testFriagteHostFormatted.name)
+        expect(hostData[0].host).toBe(testFriagteHostFormatted.host)
+        expect(hostData[0].enabled).toBe(testFriagteHostFormatted.enabled)
 
 
         const delResponse = await fastify.inject({
@@ -156,16 +159,14 @@ test('Frigate-hosts integrated tests', t => {
             }
         })
 
-        httpResponseTest(t, delResponse, 201)
+        httpResponseTest(delResponse, 201)
 
         const json = delResponse.json()
 
-        t.equal(json.name, hostData[0].name)
-        t.equal(json.host, hostData[0].host)
-        t.equal(json.enabled, hostData[0].enabled)
+        expect(json.name).toBe(hostData[0].name)
+        expect(json.host).toBe(hostData[0].host)
+        expect(json.enabled).toBe(hostData[0].enabled)
     })
-
-    t.end()
 })
 
 

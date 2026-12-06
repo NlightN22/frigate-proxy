@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { Response } from 'light-my-request';
-import { Test } from "tap";
+import { expect } from "vitest";
 import prisma from "../utils/prisma";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
@@ -21,18 +21,16 @@ export function addProperty(obj: any, propName: string) {
     return { [propName]: null, ...obj };
 }
 
-export function cleanAfterTest(fastify: FastifyInstance, t: Test) {
-    t.teardown(async () => {
-        fastify.close()
-        await prisma.camera.deleteMany({})
-        await prisma.frigateHost.deleteMany({})
-    })
+export async function cleanAfterTest(fastify: FastifyInstance) {
+    await fastify.close()
+    await prisma.camera.deleteMany({})
+    await prisma.frigateHost.deleteMany({})
 }
 
-export function httpResponseTest(t: Test, response: Response, wantedStatusCode: number = 200) {
+export function httpResponseTest(response: Response, wantedStatusCode: number = 200) {
     if (wantedStatusCode !== response.statusCode) console.error(response)
-    t.equal(response.statusCode, wantedStatusCode)
-    t.equal(response.headers['content-type'], 'application/json; charset=utf-8')
+    expect(response.statusCode).toBe(wantedStatusCode)
+    expect(response.headers['content-type']).toBe('application/json; charset=utf-8')
 }
 
 export function cleanObjectByZodSchema(zodSchema: z.ZodType<any>, obj: object) {
@@ -55,27 +53,25 @@ export function cleanFromReferencesIds(obj: any) {
     return obj
 }
 
-export function matchWOTimeFields(t: Test, found: any, wanted: any) {
+export function matchWOTimeFields(found: any, wanted: any) {
     const properties = ['updatedAt', 'createdAt']
     properties.forEach(prop => {
         found = removeProperty(found, prop)
         wanted = removeProperty(wanted, prop)
     })
 
-    t.match(found, wanted)
+    expect(found).toMatchObject(wanted)
 }
 
 export function sameObjectsFieldsTest(
-    test: Test,
     found: any,
     wanted: any,
     message: string = 'Objects should have the same fields'
 ) {
-    test.same(
+    expect(
         [...new Set(Object.keys(found))].sort(),
-        [...new Set(Object.keys(wanted))].sort(),
         message
-    );
+    ).toEqual([...new Set(Object.keys(wanted))].sort());
 };
 
 

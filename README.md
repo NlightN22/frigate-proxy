@@ -69,7 +69,7 @@ Requirements: Node.js 22.13+ or 24 (LTS), yarn 1, MongoDB 7 in replica set mode.
 * Create a `.env` file with all neccessary environments.
 * Run in production mode: `yarn prod` or in development mode: `yarn dev`
 * Lint: `yarn lint`
-* Tests (need a MongoDB replica set from `.env.test`): `yarn test`
+* Tests (vitest; need a MongoDB replica set, connection from `.env.test`, override with the `DATABASE_URL` environment variable): `yarn test`
 
 Notes:
 * Prisma is pinned to 6.x: Prisma 7 does not support MongoDB yet. Update it when MongoDB support is released.

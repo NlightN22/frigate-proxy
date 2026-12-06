@@ -1,6 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import sinon, { SinonStub } from 'sinon';
-import { test } from 'tap';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { mockServices } from '../../../__test__/mocked.services';
 
@@ -23,21 +23,21 @@ const mockedOIDPConfig = {
     clientURL: 'https://fake-oidc.com/',
 }
 
-test('validateAdminRole tests', t => {
+describe('validateAdminRole tests', () => {
 
     // Hook to run before each test: create fresh mocks
-    t.beforeEach(() => {
+    beforeEach(() => {
         const mocks = mockServices();
         mocks.configOIDPService?.getDecryptedOIDPConfig.resolves(mockedOIDPConfig);
         mocks.configService?.getAdminRole.resolves(adminRole);
     });
 
     // Hook to run after each test: restore stubbed functions
-    t.afterEach(() => {
+    afterEach(() => {
         sinon.restore()
     });
 
-    t.test('should pass when user has admin role', async (t) => {
+    it('should pass when user has admin role', async () => {
 
         const fakeRequest = { user: { roles: ['user', 'admin'] } } as FastifyRequest;
         const fakeReply = {
@@ -46,11 +46,10 @@ test('validateAdminRole tests', t => {
         } as unknown as FastifyReply;
 
         await validateAdminRole(fakeRequest, fakeReply);
-        t.notOk((fakeReply.send as SinonStub).called, 'Reply.send should not be called when user has admin role');
-        t.end();
+        expect((fakeReply.send as SinonStub).called, 'Reply.send should not be called when user has admin role').toBeFalsy();
     });
 
-    t.test('should throw error when user is not provided', async (t) => {
+    it('should throw error when user is not provided', async () => {
 
         const fakeRequest = {} as FastifyRequest;
         const fakeReply = {
@@ -60,15 +59,14 @@ test('validateAdminRole tests', t => {
 
         try {
             await validateAdminRole(fakeRequest, fakeReply);
-            t.fail('Should have thrown error for missing user');
+            expect.fail('Should have thrown error for missing user');
         } catch (err: any) {
-            t.type(err, ErrorApp, 'Error should be instance of ErrorApp');
-            t.equal(err.message, 'User not provided to request');
+            expect(err, 'Error should be instance of ErrorApp').toBeInstanceOf(ErrorApp);
+            expect(err.message).toBe('User not provided to request');
         }
-        t.end();
     });
 
-    t.test('should throw error when roles are not provided', async (t) => {
+    it('should throw error when roles are not provided', async () => {
         const fakeRequest = { user: {} } as FastifyRequest;
         const fakeReply = {
             code: sinon.stub().returnsThis(),
@@ -77,15 +75,14 @@ test('validateAdminRole tests', t => {
 
         try {
             await validateAdminRole(fakeRequest, fakeReply);
-            t.fail('Should have thrown error for missing roles');
+            expect.fail('Should have thrown error for missing roles');
         } catch (err: any) {
-            t.type(err, ErrorApp, 'Error should be instance of ErrorApp');
-            t.equal(err.message, 'Roles not provided to request');
+            expect(err, 'Error should be instance of ErrorApp').toBeInstanceOf(ErrorApp);
+            expect(err.message).toBe('Roles not provided to request');
         }
-        t.end();
     });
 
-    t.test('should return 403 when user does not have admin role', async (t) => {
+    it('should return 403 when user does not have admin role', async () => {
         const fakeRequest = { user: { roles: ['user'] } } as FastifyRequest;
         const fakeReply = {
             code: sinon.stub().returnsThis(),
@@ -94,11 +91,9 @@ test('validateAdminRole tests', t => {
 
         await validateAdminRole(fakeRequest, fakeReply);
 
-        t.ok((fakeReply.code as SinonStub).calledWith(403), 'Reply.code should be called with 403');
-        t.ok((fakeReply.send as SinonStub).calledWith({ error: 'Forbidden' }), 'Reply.send should be called with Forbidden error');
-        t.end();
+        expect((fakeReply.code as SinonStub).calledWith(403), 'Reply.code should be called with 403').toBeTruthy();
+        expect((fakeReply.send as SinonStub).calledWith({ error: 'Forbidden' }), 'Reply.send should be called with Forbidden error').toBeTruthy();
     });
-    t.end()
 })
 
 

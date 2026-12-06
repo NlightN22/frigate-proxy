@@ -99,7 +99,7 @@ export async function httpProxyService(request: FastifyRequest<{
     headers: headers,
   };
 
-  const proxy = isHttps ? https : http;
+  const proxy: typeof http = isHttps ? (https as unknown as typeof http) : http;
 
   return new Promise<void>((resolve, reject) => {
     const proxyRequest = proxy.request(options, (res) => {

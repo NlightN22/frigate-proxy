@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { buildJsonSchemas } from "fastify-zod";
+import { buildRefs } from "../../utils/zod.refs";
 
 export const tagSchema = z.object({
     id: z.string(),
@@ -13,25 +13,17 @@ export const putTagSchema = z.object({
 
 export const tagsArraySchema = tagSchema.array()
 
-export const getTagByIdSchema = {
-    type: 'object',
-    properties: {
-        id: {
-            type: 'string',
-            description: 'Tag ID',
-        },
-    }
-}
+export const getTagByIdSchema = z.object({
+    id: z.string().describe("Tag ID"),
+})
 
 
 export type ResponseTagSchema = z.infer<typeof tagSchema>
 export type ResponseTagsSchema = z.infer<typeof tagsArraySchema>
 export type PutTagSchema = z.infer<typeof putTagSchema>
 
-export const { schemas: tagsSchemas, $ref } = buildJsonSchemas({
+export const { $ref } = buildRefs({
     responseTagSchema: tagSchema,
     responseTagsSchema: tagsArraySchema,
     putTagSchema,
-},
-    { $id: 'tagsSchemas' }
-)
+})

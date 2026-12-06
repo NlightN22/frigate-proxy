@@ -7,6 +7,7 @@ import { responseCameraStateSchema } from '../camera.core.schema';
 import { cameraRoutes } from '../camera.route';
 import { responseCameraSchema } from '../camera.schema';
 import { faker } from '@faker-js/faker';
+import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 
 const testCameraSchema = {
     tags: [{
@@ -45,6 +46,8 @@ test('Camera tests', t => {
         mocks.camerasService?.getCameraState.resolves(testCameraSchema);
 
         fastify = Fastify()
+        fastify.setValidatorCompiler(validatorCompiler)
+        fastify.setSerializerCompiler(serializerCompiler)
         fastify.register(cameraRoutes, { prefix: 'apiv1/cameras' })
     });
 

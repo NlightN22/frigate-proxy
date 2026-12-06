@@ -2,7 +2,6 @@ import { FastifyInstance } from "fastify";
 import { Response } from 'light-my-request';
 import { Test } from "tap";
 import prisma from "../utils/prisma";
-import zodToJsonSchema from "zod-to-json-schema";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import { z } from "zod";
@@ -37,7 +36,7 @@ export function httpResponseTest(t: Test, response: Response, wantedStatusCode: 
 }
 
 export function cleanObjectByZodSchema(zodSchema: z.ZodType<any>, obj: object) {
-    const jsonSchema = zodToJsonSchema(zodSchema);
+    const jsonSchema = z.toJSONSchema(zodSchema, { target: "draft-7", io: "output", unrepresentable: "any" });
     const ajv = new Ajv({
         removeAdditional: true,
     });

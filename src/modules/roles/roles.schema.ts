@@ -1,6 +1,9 @@
 import { z } from "zod";
-import { buildJsonSchemas } from "fastify-zod";
+import { buildRefs } from "../../utils/zod.refs";
 import { responseCameraSchema, responseCamerasSchema } from "../camera/camera.schema";
+import { responseCoreSchema, responseRoleSchema } from "./roles.core.schema";
+
+export { responseRoleSchema }
 
 const cameraSchema = z.object({
     id: z.string(),
@@ -24,15 +27,9 @@ const missingRoleSchema = z.object({
 
 const missingRolesSchema = z.array(missingRoleSchema);
 
-export const getRoleByIdSchema = {
-    type: 'object',
-    properties: {
-        id: {
-            type: 'string',
-            description: 'Role ID',
-        },
-    }
-}
+export const getRoleByIdSchema = z.object({
+    id: z.string().describe("Role ID"),
+})
 
 const rolesCore = {
     id: z.string(),
@@ -45,13 +42,6 @@ export const addRoleCamerasSchema = z.object({
 })
 export const deleteRoleCamerasSchema = addRoleCamerasSchema
 
-const responseCoreSchema = z.object({
-    id: z.string(),
-    name: z.string(),
-    createdAt: z.date(),
-    updatedAt: z.date(),
-})
-export const responseRoleSchema = responseCoreSchema
 
 export const responseRolesAndCamerasSchema = responseCoreSchema.merge(z.object({
     cameras: responseCamerasSchema
@@ -66,12 +56,10 @@ export type DeleteRoleCamerasSchema = z.infer<typeof deleteRoleCamerasSchema>
 export type MissingRolesSchema = z.infer<typeof missingRolesSchema>
 export type ResponseRolesSchema = z.infer<typeof responseRolesSchema>
 
-export const { schemas: rolesSchemas, $ref } = buildJsonSchemas({
+export const { $ref } = buildRefs({
     responseRoleSchema,
     responseRolesAndCamerasSchema,
     addRoleCamerasSchema,
     deleteRoleCamerasSchema,
     responseRolesSchema,
-},
-    { $id: 'rolesSchemas' }
-)
+})

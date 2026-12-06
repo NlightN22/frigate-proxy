@@ -5,9 +5,9 @@ export const responseCameraCoreSchema = z.object({
     createdAt: z.date(),
     updatedAt: z.date(),
     name: z.string(),
-    url: z.string().url().optional(),
+    url: z.string().url().nullish(),
     state: z.boolean().nullable(),
-    config: z.record(z.any()).nullable().optional(),
+    config: z.record(z.string(), z.any()).nullable().optional(),
 })
 
 export const responseCameraStateSchema = z.object({

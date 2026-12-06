@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import {
-    $ref, cameraSchemas, deleteByTagIdSchema,
+    $ref, deleteByTagIdSchema,
     getByCameraIdSchema, getByHostIdSchema, getCamerasByHosQuerySchema,
     getCamerasQuerySchema, putByTagIdSchema
 } from "./camera.schema";
@@ -10,12 +10,6 @@ import { logRequest, logResponse } from "../hooks/log.hooks";
 import { validateAdminRole } from "../hooks/validate.admin.role";
 
 export async function cameraRoutes(server: FastifyInstance) {
-    for (const schema of [
-        ...cameraSchemas,
-    ]) {
-        server.addSchema(schema)
-    }
-
     const controller = new CameraController()
 
     server.addHook('onRequest', logRequest);

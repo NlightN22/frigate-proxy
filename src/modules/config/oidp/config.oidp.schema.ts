@@ -1,4 +1,4 @@
-import { buildJsonSchemas } from "fastify-zod";
+import { buildRefs } from "../../../utils/zod.refs";
 import { z } from "zod";
 import { ResponseConfigsSchema, responseConfigsSchema } from "../config.schema";
 
@@ -19,10 +19,8 @@ export type PutOIDPConfig = z.infer<typeof oIDPConfigSchema>
 export type GetOIDPConfig = PutOIDPConfig
 export type ResponseOIDPConfig = z.infer<typeof responseOIDPConfigSchema>
 
-export const { schemas: configOIDPSchemas, $ref } = buildJsonSchemas({
+export const { $ref } = buildRefs({
     oIDPConfigSchema,
     responseConfigsSchema,
     responseOIDPConfigSchema,
-},
-    { $id: "configOIDPSchemas" }
-)
+})

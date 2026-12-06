@@ -7,11 +7,11 @@
     "prod": "node dist/app.js",
     "build": "tsc",
     "buildtodocker": "docker compose down ; tsc ; $VERSION=0.1 ; docker build --pull --rm -t oncharterliz/frigate-proxy:latest -t oncharterliz/frigate-proxy:$VERSION '.' ; docker-compose up -d",
-    "start": "ts-node src/app.ts",
-    "dev": "nodemon src/app.ts",
-    "lint": "eslint . --ext .ts",
-    "test": "dotenv -e .env.test -- tap --node-arg=--require=ts-node/register",
-    "test-no-coverage": "dotenv -e .env.test -- tap --node-arg=--require=ts-node/register --disable-coverage",
+    "start": "tsx src/app.ts",
+    "dev": "tsx watch src/app.ts",
+    "lint": "eslint .",
+    "test": "dotenv run -f .env.test -- tap",
+    "test-no-coverage": "dotenv run -f .env.test -- tap --disable-coverage",
     "migration": "node prisma/migration_mongo.js",
     "studio": "yarn prisma studio",
     "updatedb": "prisma db push"
@@ -19,6 +19,7 @@
   "author": "NlightN22 <oncharterliz@gmail.com>",
   "license": "MIT",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@types/accept-language-parser": "^1.5.8",
     "@types/node": "^26.6.11",
@@ -29,12 +30,14 @@
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "pino-pretty": "^13.2.0",
     "prisma": "^6",
     "sinon": "^22.1.0",
     "tap": "^21.8.1",
-    "ts-node-dev": "^2.0.0",
-    "typescript": "^7"
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
@@ -48,33 +51,38 @@
     "axios": "^1.22.0",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.8",
-    "fastify-zod": "^1.4.0",
+    "fastify-type-provider-zod": "^7",
     "i18next": "^27.2.11",
     "jsonwebtoken": "^9.0.3",
     "jwks-rsa": "^4.1.0",
     "jwt-decode": "^4.0.0",
     "mongodb": "^7.10.0",
+    "openapi-types": "^12.1.3",
     "openid-client": "^6.9.1",
     "passport-jwt": "^4.0.1",
     "qs": "^6.17.1",
     "strip-ansi": "7.2.0",
     "winston": "^3.19.0",
-    "zod": "~3.24.4",
-    "zod-i18n-map": "^2",
-    "zod-to-json-schema": "~3.24.6"
+    "zod": "^4"
   },
   "resolutions": {
     "strip-ansi": "6.0.0",
-    "zod": "3.24.4",
-    "zod-to-json-schema": "3.24.6",
     "fast-uri": "^3.1.4",
     "ws": "^8.20.1",
     "jws": "^3.2.3",
     "yaml": "^2.8.3",
-    "js-yaml": "^4.1.1",
-    "ajv": "^8.18.0"
+    "js-yaml": "^4.1.1"
   },
   "tap": {
-    "timeout": 60
+    "timeout": 60,
+    "include": [
+      "src/**/*.test.ts"
+    ],
+    "plugin": [
+      "!@tapjs/typescript"
+    ],
+    "node-arg": [
+      "--import=tsx"
+    ]
   }
 }

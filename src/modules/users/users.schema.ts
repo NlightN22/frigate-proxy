@@ -1,11 +1,6 @@
-export const getUsersByRoleSchema = {
-  type: 'object',
-  properties: {
-    role: {
-      type: 'string',
-      description: 'Auth server role name',
-    },
-  },
-}
+import { z } from "zod";
+export const getUsersByRoleSchema = z.object({
+    role: z.string().describe("Auth server role name"),
+})
 
 

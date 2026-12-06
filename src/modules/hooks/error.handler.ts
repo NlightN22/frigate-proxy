@@ -46,11 +46,11 @@ export function withErrorHandler<T extends RouteGenericInterface>(handler: Handl
                     message: 'Prisma error',
                 })
             } else if (e instanceof ZodError) {
-                logger.debug(e.errors);
-                if (e.errors[0].message) {
+                logger.debug(e.issues);
+                if (e.issues[0].message) {
                     rep.code(400).send({
-                        code: e.errors[0].code,
-                        message: e.errors[0].message
+                        code: e.issues[0].code,
+                        message: e.issues[0].message
                     });
                 }
             } else if (e instanceof ErrorApp) {

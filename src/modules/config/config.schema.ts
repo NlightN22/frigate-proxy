@@ -1,4 +1,4 @@
-import { buildJsonSchemas } from "fastify-zod";
+import { buildRefs } from "../../utils/zod.refs";
 import { z } from "zod";
 
 export const configCore = {
@@ -13,15 +13,9 @@ export const putConfigsSchema = z.object({
     ...configCore
 }).array()
 
-export const paramConfigSchema = {
-    type: 'object',
-    properties: {
-        key: {
-            type: 'string',
-            description: 'Config key',
-        },
-    }
-}
+export const paramConfigSchema = z.object({
+    key: z.string().describe("Config key"),
+})
 
 export const responseConfigSchema = z.object({
     ...configCore,
@@ -35,14 +29,12 @@ export type PutConfigsSchema = z.infer<typeof putConfigsSchema>
 export type ResponseConfigSchema = z.infer<typeof responseConfigSchema>
 export type ResponseConfigsSchema = z.infer<typeof responseConfigsSchema>
 
-export const { schemas: configSchemas, $ref } = buildJsonSchemas({
+export const { $ref } = buildRefs({
     putConfigSchema,
     putConfigsSchema,
     responseConfigSchema,
     responseConfigsSchema
-},
-    { $id: "configSchemas" }
-)
+})
 
 export type ValidateResponse = {
     validate: boolean,

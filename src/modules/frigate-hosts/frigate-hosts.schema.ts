@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { buildJsonSchemas } from "fastify-zod";
+import { buildRefs } from "../../utils/zod.refs";
 import { responseCameraStateSchema } from "../camera/camera.core.schema";
 
 export const hostCoreSchema = {
@@ -15,45 +15,21 @@ export const hostCoreSchema = {
 }
 
 
-export const getHostByIdSchema = {
-    type: 'object',
-    properties: {
-        id: {
-            type: 'string',
-            description: 'Host ID',
-        },
-    }
-}
+export const getHostByIdSchema = z.object({
+    id: z.string().describe("Host ID"),
+})
 
-export const getHostByNameSchema = {
-    type: 'object',
-    properties: {
-        name: {
-            type: 'string',
-            description: 'Name',
-        },
-    }
-}
+export const getHostByNameSchema = z.object({
+    name: z.string().describe("Name"),
+})
 
-export const getHostByHostSchema = {
-    type: 'object',
-    properties: {
-        name: {
-            type: 'string',
-            description: 'Hostname',
-        },
-    }
-}
+export const getHostByHostSchema = z.object({
+    name: z.string().describe("Hostname"),
+})
 
-export const getHostWithIncludeSchema = {
-    type: 'object',
-    properties: {
-        include: {
-            type: 'string',
-            description: 'Include another related object to response, e.g `cameras`',
-        },
-    }
-}
+export const getHostWithIncludeSchema = z.object({
+    include: z.string().describe("Include another related object to response, e.g `cameras`"),
+})
 
 export const responseHostStatusSchema = z.object({
     id: z.string(),
@@ -116,7 +92,7 @@ export type DeleteHostSchema = z.infer<typeof deleteHostSchema>
 export type DeleteHostsSchema = z.infer<typeof deleteHostsSchema>
 export type CameraStats = z.infer<typeof cameraStats>
 
-export const { schemas: frigateHostSchemas, $ref } = buildJsonSchemas({
+export const { $ref } = buildRefs({
     createHostsSchema,
     updateHostSchema,
     updateHostsSchema,
@@ -127,5 +103,4 @@ export const { schemas: frigateHostSchemas, $ref } = buildJsonSchemas({
     responseHostAndCamerasSchema,
     deleteHostSchema,
     deleteHostsSchema,
-},
-    { $id: 'hostSchemas' })
+})

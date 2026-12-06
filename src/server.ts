@@ -4,23 +4,17 @@ import { fastifySwagger } from "@fastify/swagger"
 import fastifySwaggerUi from "@fastify/swagger-ui"
 import websocket from '@fastify/websocket'
 import Fastify from "fastify"
+import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from "fastify-type-provider-zod"
 import qs from 'qs'
 import { envRateLimit, envTimeWindow } from "./consts"
 import { cameraRoutes } from "./modules/camera/camera.route"
 import { configRoutes } from "./modules/config/config.route"
-import { configSchemas } from "./modules/config/config.schema"
-import { configOIDPSchemas } from "./modules/config/oidp/config.oidp.schema"
 import { frigateHostsRoutes } from "./modules/frigate-hosts/frigate-hosts.route"
-import { frigateHostSchemas } from "./modules/frigate-hosts/frigate-hosts.schema"
 import { selectLanguageHook } from "./modules/hooks/select.lang.prehandler"
 import { proxyWsRoute } from "./modules/proxy-ws/proxy.ws.route"
-import { proxyWsSchemas } from "./modules/proxy-ws/proxy.ws.schema"
 import { proxyRoute } from "./modules/proxy/proxy.route"
-import { proxySchemas } from "./modules/proxy/proxy.schema"
 import { rolesRoutes } from "./modules/roles/roles.route"
-import { rolesSchemas } from "./modules/roles/roles.schema"
 import { tagsRoutes } from "./modules/tag/tag.route"
-import { tagsSchemas } from "./modules/tag/tag.schema"
 import { usersRoutes } from "./modules/users/users.route"
 import { logger } from './utils/logger'
 
@@ -42,6 +36,9 @@ function buildServer() {
         querystringParser: (str) => qs.parse(str),
         trustProxy: true,
     })
+
+    fastify.setValidatorCompiler(validatorCompiler)
+    fastify.setSerializerCompiler(serializerCompiler)
 
     fastify.register(cors, {
         origin: "*",
@@ -68,19 +65,10 @@ function buildServer() {
 
     selectLanguageHook(fastify)
 
-    for (const schema of [
-        ...frigateHostSchemas,
-        ...proxySchemas,
-        ...proxyWsSchemas,
-        ...rolesSchemas,
-        ...configSchemas,
-        ...configOIDPSchemas,
-        ...tagsSchemas,
-    ]) {
-        fastify.addSchema(schema)
-    }
-
-    fastify.register(fastifySwagger)
+    fastify.register(fastifySwagger, {
+        openapi: { info: { title: 'Frigate proxy', version: '1.0.0' } },
+        transform: jsonSchemaTransform,
+    })
 
     fastify.register(fastifySwaggerUi, {
         routePrefix: '/documentation',

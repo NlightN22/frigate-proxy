@@ -61,8 +61,16 @@ More information can be read in the [frigate discussion](https://github.com/blak
 * [Keycloak](https://github.com/keycloak/keycloak) Open Source Identity and Access Management solution for modern Applications and Services.
 
 ### How to build with your features:
+Requirements: Node.js 22.13+ or 24 (LTS), yarn 1, MongoDB 7 in replica set mode.
 * Download the project.
 * Install packages: `yarn`
+* Generate the Prisma client: `yarn prisma generate`
 * Build the project: `yarn build`
 * Create a `.env` file with all neccessary environments.
 * Run in production mode: `yarn prod` or in development mode: `yarn dev`
+* Lint: `yarn lint`
+* Tests (need a MongoDB replica set from `.env.test`): `yarn test`
+
+Notes:
+* Prisma is pinned to 6.x: Prisma 7 does not support MongoDB yet. Update it when MongoDB support is released.
+* The Docker image is based on `node:24-alpine`.

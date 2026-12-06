@@ -6,7 +6,7 @@
 # - docker save -o ./release/frigate-proxy.$VERSION.tar oncharterliz/frigate-proxy:$VERSION
 # - docker image push oncharterliz/frigate-proxy:$VERSION ; docker image push oncharterliz/frigate-proxy:latest
 
-FROM node:23-alpine AS frigate-proxy
+FROM node:24-alpine AS frigate-proxy
 ENV NODE_ENV=production
 WORKDIR /app
 

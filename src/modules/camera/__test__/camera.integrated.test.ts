@@ -9,7 +9,6 @@ import { responseCameraStateSchema } from "../camera.core.schema";
 import { responseCameraSchema } from "../camera.schema";
 import { MockedServices } from '../../../__test__/test.types';
 import Sinon from 'sinon';
-import { promisify } from 'util';
 
 const testCameraSchema = {
     tags: [],

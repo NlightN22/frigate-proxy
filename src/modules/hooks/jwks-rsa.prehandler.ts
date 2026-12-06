@@ -44,7 +44,7 @@ function getKey(header, callback) {
                 callback(new ErrorApp('internal', 'validateJwt key does not exists'))
                 return
             }
-            let signingKey = 'rsaPublicKey' in key ? key.rsaPublicKey : key.getPublicKey ? key.getPublicKey() : null
+            const signingKey = 'rsaPublicKey' in key ? key.rsaPublicKey : key.getPublicKey ? key.getPublicKey() : null
             if (!signingKey) {
                 callback(new ErrorApp('internal', 'validateJwt Unable to find a signing key.'), null)
                 return

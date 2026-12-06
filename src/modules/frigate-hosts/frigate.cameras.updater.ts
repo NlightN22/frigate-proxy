@@ -132,13 +132,13 @@ class FrigateCamerasUpdater {
     }
 
     private parseCamerasStats(input: any): CameraStats[] {
-        let camerasStates: CameraStats[] = []
+        const camerasStates: CameraStats[] = []
         if (!input.cameras) {
             logger.warn('parseCamerasStats Input data does not have cameras')
             return []
         }
         objForEach(input.cameras, (name: string, value) => {
-            if (value.hasOwnProperty('camera_fps')) {
+            if (Object.prototype.hasOwnProperty.call(value, 'camera_fps')) {
                 const state = value.camera_fps !== 0
                 const item = { name: name, state }
                 camerasStates.push(item)

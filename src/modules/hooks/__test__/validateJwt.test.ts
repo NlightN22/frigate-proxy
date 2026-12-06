@@ -2,10 +2,8 @@ import Fastify, { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import sinon from 'sinon';
 import { test } from 'tap';
 import { mockServices } from '../../../__test__/mocked.services';
-import * as jwt from 'jsonwebtoken';
 import { validateJwt } from '../jwks-rsa.prehandler';
 import { mockjJWTverify } from '../../../__test__/test.utils';
-import { error } from 'console';
 
 const mockedOIDPConfig = {
     clientId: 'testId',

@@ -1,6 +1,6 @@
 import { buildRefs } from "../../../utils/zod.refs";
 import { z } from "zod";
-import { ResponseConfigsSchema, responseConfigsSchema } from "../config.schema";
+import { responseConfigsSchema } from "../config.schema";
 
 export const oIDPConfigSchema = z.object({
     clientId: z.string(),

@@ -70,15 +70,14 @@ class OIDPService {
         try {
             const authDb = await this.getTokenAtDb()
             let tokenState: boolean = false
-            let refreshState: boolean = false
             if (authDb) {
                 logger.debug("OIDPService get token from DB...")
                 tokenState = this.verifyJWT(authDb.access_token)
-                refreshState = this.verifyJWT(authDb.refresh_token)
+                this.verifyJWT(authDb.refresh_token)
             }
             if (authDb && tokenState) {
                 logger.debug("OIDPService DB token is actual")
-                const { id, ...rest } = authDb
+                const { id: _id, ...rest } = authDb
                 OIDPService._authenticate = rest
                 OIDPService._authState = OIDPAuthState.Completed
                 this.setRefreshTokenTimeout()
@@ -175,7 +174,7 @@ class OIDPService {
 
     private async fetchAccessToken(clientURL: string, reqXHTML: string) {
         const url = clientURL + OIDPUrls.auth
-        const { data, status } = await axios.post<Authenticate>(url, reqXHTML, {
+        const { data } = await axios.post<Authenticate>(url, reqXHTML, {
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
             },
@@ -221,7 +220,7 @@ class OIDPService {
 
     private async fetcherTokenPrehandler() {
         if (!OIDPService._authenticate || !OIDPService._authenticate.access_token) throw Error(`OIDPService Authentication not completed, auth state ${OIDPService.authState}`)
-        let accessToken = OIDPService._authenticate.access_token
+        const accessToken = OIDPService._authenticate.access_token
         if (accessToken) {
             if (!this.verifyJWT(accessToken)) {
                 logger.debug('OIDPService.fetcher acess token not valid')

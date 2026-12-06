@@ -21,7 +21,7 @@ class TagService {
     }
 
     async upsertTag(tag: PutTagSchema, userId: string) {
-        const { id, ...rest } = tag
+        const { id: _id, ...rest } = tag
 
         const isTagExists = await this.prismaClient.findFirst({
             where: {

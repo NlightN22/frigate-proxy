@@ -67,7 +67,7 @@ class RolesService {
     }
 
     async upsertRole(role: RoleCoreSchema) {
-        const { id, ...rest } = role
+        const { id: _id, ...rest } = role
         return this.prismaClient.upsert({
             where: { id: role.id },
             update: { ...rest },

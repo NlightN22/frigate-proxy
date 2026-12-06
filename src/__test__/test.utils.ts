@@ -88,6 +88,7 @@ export type JwtTestResponse = {
 export function mockjJWTverify(
     jwtTestResponse: JwtTestResponse,
     error: boolean = false) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- sinon must stub the CommonJS module object
     const jwt = require('jsonwebtoken');
 
     return sinon.stub(jwt, 'verify').callsFake((

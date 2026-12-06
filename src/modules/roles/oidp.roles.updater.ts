@@ -31,7 +31,7 @@ class OIDPRolesUpdater {
     }
 
     private async updateRolesJob(updatePeriod: number = 5000) {
-        while (true && !dev.disableUpdates) {
+        while (!dev.disableUpdates) {
             const startTime = Date.now()
             try {
                 logger.debug('OIDPRolesUpdater starting updateRoles...')

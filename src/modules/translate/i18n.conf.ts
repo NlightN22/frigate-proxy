@@ -1,5 +1,4 @@
 import i18n from 'i18next';
-import path from 'path';
 import { logger } from '../../utils/logger';
 import { z } from 'zod';
 import errRu from "../../locales/ru/errors.json"

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { buildRefs } from "../../utils/zod.refs";
-import { responseCameraSchema, responseCamerasSchema } from "../camera/camera.schema";
+import { responseCamerasSchema } from "../camera/camera.schema";
 import { responseCoreSchema, responseRoleSchema } from "./roles.core.schema";
 
 export { responseRoleSchema }
@@ -25,6 +25,7 @@ const missingRoleSchema = z.object({
     cameras: z.array(cameraSchema),
 });
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- used for the type below
 const missingRolesSchema = z.array(missingRoleSchema);
 
 export const getRoleByIdSchema = z.object({
@@ -35,6 +36,7 @@ const rolesCore = {
     id: z.string(),
     name: z.string(),
 }
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- used for the type below
 const roleCoreObject = z.object(rolesCore)
 
 export const addRoleCamerasSchema = z.object({

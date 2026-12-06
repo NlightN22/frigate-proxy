@@ -1,8 +1,7 @@
-import { FastifyReply, FastifyRequest } from "fastify";
+import { FastifyRequest } from "fastify";
 import { logger } from "../../utils/logger";
 import WebSocket from 'ws';
 import { ProxyWsParamsSchema, proxyWsParams } from "./proxy.ws.schema";
-import { logRequest } from "../hooks/log.hooks";
 
 
 type Connections = {

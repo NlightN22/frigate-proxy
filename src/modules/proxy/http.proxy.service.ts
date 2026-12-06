@@ -1,29 +1,29 @@
 import { FastifyReply, FastifyRequest } from "fastify";
 import { logger } from "../../utils/logger";
 import { stringify } from "querystring";
-import http, { request } from 'http'
+import http from 'http'
 import https from 'https'
 import { ProxyParamsSchema, proxyParams } from "./proxy.schema";
 import ConfigService from "../config/config.service";
 
 export const allowedNotUserRoutes = [
-  /^api\/events\/[^\/]+\/clip\.mp4$/,
+  /^api\/events\/[^/]+\/clip\.mp4$/,
   /^api\/config\/schema\.json$/,
 ]
 
 export const allowedNotAdminRoutes = [
-  /^vod\/.+?\/[^\/]+\.m3u8$/,
-  /^vod\/.+?\/[^\/]+\.ts$/,
-  /^vod\/.+?\/[^\/]+\.mp4$/,
-  /^vod\/.+?\/[^\/]+\.m4s$/,
-  /^api\/export\/[^\/]+\/start\/\d+\/end\/\d+$/,
-  /^api\/export\/[^\/]+\.mp4$/,
+  /^vod\/.+?\/[^/]+\.m3u8$/,
+  /^vod\/.+?\/[^/]+\.ts$/,
+  /^vod\/.+?\/[^/]+\.mp4$/,
+  /^vod\/.+?\/[^/]+\.m4s$/,
+  /^api\/export\/[^/]+\/start\/\d+\/end\/\d+$/,
+  /^api\/export\/[^/]+\.mp4$/,
   /^exports\/$/,
   /^api\/events$/,
-  /^api\/events\/[^\/]+\/thumbnail\.jpg$/,
-  /^api\/[^\/]+\/events\/summary$/,
-  /^api\/[^\/]+\/recordings\/.*$/,
-  /^api\/[^\/]+\/latest\.jpg$/,
+  /^api\/events\/[^/]+\/thumbnail\.jpg$/,
+  /^api\/[^/]+\/events\/summary$/,
+  /^api\/[^/]+\/recordings\/.*$/,
+  /^api\/[^/]+\/latest\.jpg$/,
   ...allowedNotUserRoutes,
 ]
 
@@ -36,7 +36,7 @@ export async function httpProxyService(request: FastifyRequest<{
   Params: ProxyParamsSchema
 }>, reply: FastifyReply) {
   const configService = ConfigService.getInstance()
-  const { body, query, params } = request;
+  const { query, params } = request;
   let hostName: string | undefined
   try {
     const parsed = proxyParams.parse(params)

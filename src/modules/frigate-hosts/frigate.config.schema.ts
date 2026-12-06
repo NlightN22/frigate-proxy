@@ -1,4 +1,3 @@
-import { string } from "zod"
 import { CameraConfig } from "./frigateConfig"
 
 export interface InputCamera {

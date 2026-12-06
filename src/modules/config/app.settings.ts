@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { MapSettings } from "./config.service";
 import { z } from "zod";
 import { DefaultArgs } from "@prisma/client/runtime/library";

@@ -16,6 +16,7 @@ export default tseslint.config(
     rules: {
       // legacy code base: `any` is used widely, unused function args are common in handlers
       '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-empty-object-type': 'off',
       '@typescript-eslint/no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^_' }],
     },
   },

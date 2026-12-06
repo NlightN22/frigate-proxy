@@ -1,4 +1,4 @@
-import { FastifyRequest, FastifyReply, HookHandlerDoneFunction } from "fastify";
+import { FastifyRequest, FastifyReply } from "fastify";
 import { logger } from "../../utils/logger";
 
 export async function logRequest(request: FastifyRequest, reply: FastifyReply) {

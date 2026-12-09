@@ -29,6 +29,23 @@ docker compose config
 docker compose up -d
 ```
 
+## First start: OIDP settings
+On an empty database the backend logs this warning and keeps running:
+```
+warn: ConfigService getOIDPConfig: Invalid prisma.appSettings.findUniqueOrThrow() invocation ... Expected a record, found none.
+warn: OIDPService cannot set request config: undefined
+```
+This is expected: the OIDP (Keycloak) connection is not stored in `.env`, it is stored in the database (collection `AppSettings`) and is entered once in the web client (Settings page, as an admin user). There is no seed step. The keys are:
+
+| Key | Meaning |
+|---|---|
+| `oidpRealmUrl` | Realm URL, for example `https://keycloak.example.com:8443/realms/frigate-realm` |
+| `oidpClientId` / `oidpClientSecret` | Keycloak client of the frigate-proxy server |
+| `oidpClientUsername` / `oidpClientPassword` | Keycloak user with the `view-roles` role |
+| `adminRole` | Name of the admin role; it can be saved only after all OIDP keys are set |
+
+Secrets are stored encrypted with `ENCRYPTION_KEY`; do not change that key afterwards. The warning disappears after the settings are saved.
+
 ## Environment variables in docker-compose.yml:
 ### necessary:
 ```yml

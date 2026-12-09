@@ -117,7 +117,7 @@ class ConfigOIDPService {
             return config
         } catch (e) {
             if (e instanceof Error)
-                logger.warn(`ConfigService getOIDPConfig: ${e.message}`)
+                logger.warn(`ConfigService getOIDPConfig: OIDP settings are not set or invalid (set them once in the web client, Settings page): ${e.message}`)
             return undefined
         }
     }

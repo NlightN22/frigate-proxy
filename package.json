@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "prod": "node dist/app.js",
-    "build": "tsc",
+    "build": "rm -rf dist tsconfig.tsbuildinfo && tsc",
     "buildtodocker": "docker compose down ; tsc ; $VERSION=0.1 ; docker build --pull --rm -t oncharterliz/frigate-proxy:latest -t oncharterliz/frigate-proxy:$VERSION '.' ; docker-compose up -d",
     "start": "tsx src/app.ts",
     "dev": "tsx watch src/app.ts",
